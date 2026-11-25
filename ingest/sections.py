@@ -256,9 +256,15 @@ def split_sections(html: str) -> dict[str, dict]:
     return result
 
 
+def fix_line_breaks(html: str) -> str:
+    """edgartools drops <br> without a line break, gluing list lines together
+    ('ChinaOldham, EnglandFrankfurt...'). A newline after each <br> keeps one item per line."""
+    return re.sub(r"<br\s*/?>", "<br/>\n", html)
+
+
 def process_filing(filing_dir: Path) -> tuple[dict, list[dict]]:
     meta = json.loads((filing_dir / "metadata.json").read_text())
-    html = (filing_dir / meta["file"]).read_text(encoding="utf-8", errors="replace")
+    html = fix_line_breaks((filing_dir / meta["file"]).read_text(encoding="utf-8", errors="replace"))
     items = split_sections(html)
     leads = emphasized_leads(html)
 

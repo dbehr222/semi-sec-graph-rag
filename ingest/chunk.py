@@ -38,6 +38,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from ingest.companies import load_companies
+from ingest.facilities import annotate_chunk, facility_headings
 from ingest.textutil import PARA as _PARA
 from ingest.textutil import spans as _spans
 
@@ -249,8 +250,10 @@ def chunk_filing(record: dict) -> list[dict]:
         text = data["text"]
         headings = sorted(data.get("headings", []), key=lambda h: h["start"])
         breaks = {h["start"] for h in headings} if section in HEADING_BREAK_SECTIONS else None
+        facility = facility_headings(text)
         for start, end in chunk_section(text, breaks):
             body = text[start:end]
+            annotated = annotate_chunk(body, start, facility)
             chunks.append({
                 "chunk_id": make_chunk_id(record["accession"], section, start),
                 "cik": record["cik"],
@@ -263,6 +266,7 @@ def chunk_filing(record: dict) -> list[dict]:
                 "token_count": count_tokens(body),
                 "heading": _heading_at(headings, start),
                 "text": body,
+                **({"text_annotated": annotated} if annotated else {}),
             })
     ids = [c["chunk_id"] for c in chunks]
     assert len(ids) == len(set(ids)), f"duplicate chunk ids in {record['accession']}"

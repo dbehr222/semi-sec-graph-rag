@@ -77,14 +77,39 @@ CACHE_READ_MULT = 0.10
 # Extra prompt rules appended after build_ontology_prompt(), keyed by --prompt-version.
 # Versions not listed here (e.g. "v1") use the ontology prompt unchanged. extract/ontology.py
 # stays the single source of truth for the schema; these only tighten granularity.
-PROMPT_ADDENDA = {
-    "v2": """
+_V2_RULES = """
 ADDITIONAL RULES:
 - OPERATES_IN: the target must be a country or a broad region ('Taiwan', 'China', 'United States', 'Europe', 'Asia'). Never a city, state, province, county or site name. If the text names a city or site, use its country instead. Emit at most one OPERATES_IN edge per (country, activity) in a chunk.
 - OFFERS: name product families or brands the filer sells ('Blackwell', 'GeForce', 'MOSFETs'). Do not list every variant, part type or generic category. Prefer the most general name the text uses, and emit at most 5 OFFERS edges per chunk.
 - ACQUIRED: only when the text states that the source acquired the target. Competitors, partners, suppliers and customers are not acquisitions.
-""",
-}
+"""
+
+_V3_RULES = """- UNNAMED CUSTOMERS WITH REVENUE SHARES: when the text gives the revenue share of customers it does not name ('sales to one direct customer represented 22% of total revenue and sales to another direct customer represented 14%', 'two customers accounted for approximately 19% and 15%'), create one anonymous entity per customer: type COMPANY, is_anonymous=true, canonical_name exactly 'Customer N (FILER-NAME FYyyyy)', where FILER-NAME is the filer name given in this prompt, yyyy is the fiscal year of THIS filing, and N counts the unnamed customers in the order the current-year sentence lists them. Then add FILER SUPPLIER_OF that customer with revenue_share_pct set to the stated percentage, and supply_type FINISHED_PRODUCTS (chips or systems) or EQUIPMENT (fab or test equipment). Use that sentence as the evidence quote. Only the current fiscal year: ignore prior-year comparisons. If the customer is named in the text, use its real name instead. Shares of net revenue or sales count; shares of receivables or purchases do not.
+"""
+
+_V4_RULES = """- OPERATES_IN activity: copy the filing's own category for the place. Some location lines in this chunk start with a tag such as '⟦Facility type: Sales, Warehouse, and Logistics⟧'. The tag is an annotation we added that names the heading the line is listed under; it is not filing text. Map the facility type to an activity: Corporate Headquarters -> HEADQUARTERS; Design, Engineering, and Marketing / Research and Development -> RND; Wafer Fabrication, Assembly and Test, Manufacturing -> MANUFACTURING; 'Sales, Warehouse, and Logistics' (any heading that groups sales with warehouse or logistics) -> SALES for every location under it; a standalone warehouse or logistics site that is NOT grouped with sales -> OTHER.
+- A location line such as 'Shanghai, Chengdu, and Wuxi, China' ends with its country: emit one OPERATES_IN edge to that country (target 'China', not the cities) for each distinct activity the chunk gives it. Quote the tagged line exactly as the evidence, tag included.
+- In prose, 'wafer fabrication facilities located in China, Taiwan and the United States' means one OPERATES_IN edge per country with the stated activity (fabrication, assembly and test -> MANUFACTURING; development or engineering -> RND; headquarters -> HEADQUARTERS).
+"""
+
+_V5_RULES = """- OPERATES_IN place names: the target is always a sovereign country, or a broad region only when the text names nothing more specific ('Asia', 'Europe'). Use these exact spellings: England, Scotland, Wales, Northern Ireland and Great Britain -> 'United Kingdom'; any U.S. state or city (California, Texas, Maine, Santa Clara) -> 'United States'; Korea -> 'South Korea'; a city that ends with its country ('Hsinchu, Taiwan') -> that country. Never emit a state, province, city or constituent country as the target.
+- OPERATES_IN activities: when one sentence or line gives a place several activities, emit one OPERATES_IN edge per activity, all with the same target. 'Our headquarters, a large portion of our data center capacity, and some research and development are located in California' -> three edges to 'United States': HEADQUARTERS, OTHER (data center capacity), RND. 'We have engineering, sales support operations and manufacturing in Israel' -> RND, SALES and MANUFACTURING edges to 'Israel'. Use the same sentence as the evidence quote for each edge.
+"""
+
+PROMPT_ADDENDA = {"v2": _V2_RULES, "v3": _V2_RULES + _V3_RULES, "v4": _V2_RULES + _V3_RULES + _V4_RULES,
+                  "v5": _V2_RULES + _V3_RULES + _V4_RULES + _V5_RULES}
+# Versions whose filer block also states the filing's fiscal year (the v3 customer naming needs it).
+FISCAL_YEAR_VERSIONS = {"v3", "v4", "v5"}
+# Versions that show the model the facility-type-tagged copy of a chunk (chunk["text_annotated"]).
+ANNOTATED_VERSIONS = {"v4", "v5"}
+
+
+def model_text(chunk: dict, prompt_version: str) -> str:
+    """The chunk text the model sees (and that evidence quotes are checked against)."""
+    if prompt_version in ANNOTATED_VERSIONS and chunk.get("text_annotated"):
+        return chunk["text_annotated"]
+    return chunk["text"]
+
 
 def tool_definition() -> dict:
     return {
@@ -97,7 +122,9 @@ def tool_definition() -> dict:
     }
 
 
-def system_blocks(filer: dict, prompt_version: str = "v1") -> list[dict]:
+def system_blocks(filer: dict, prompt_version: str = "v1", fiscal_year: int | None = None) -> list[dict]:
+    fy_line = (f" FISCAL YEAR OF THIS FILING: FY{fiscal_year}."
+               if fiscal_year and prompt_version in FISCAL_YEAR_VERSIONS else "")
     return [
         # identical for every chunk and every filer -> cacheable prefix (tools + this block)
         {"type": "text", "text": build_ontology_prompt() + PROMPT_ADDENDA.get(prompt_version, ""),
@@ -105,14 +132,14 @@ def system_blocks(filer: dict, prompt_version: str = "v1") -> list[dict]:
         {"type": "text", "text": (
             f"FILER: {filer['name']} (ticker {filer['ticker']}, CIK {filer['cik']}). "
             f"Whenever the text says 'we', 'us', 'our' or 'the Company', the entity is "
-            f"{filer['name']}; use that exact canonical_name."
+            f"{filer['name']}; use that exact canonical_name.{fy_line}"
         )},
     ]
 
 
-def user_message(chunk: dict) -> str:
+def user_message(chunk: dict, text: str | None = None) -> str:
     return (
-        f"Section: {chunk['section_path']}\n\n<chunk>\n{chunk['text']}\n</chunk>\n\n"
+        f"Section: {chunk['section_path']}\n\n<chunk>\n{text if text is not None else chunk['text']}\n</chunk>\n\n"
         f"Extract the entities and relationships this chunk states, then call the "
         f"{TOOL_NAME} tool once with the result."
     )
@@ -172,14 +199,14 @@ def call_model(client, chunk: dict, filer: dict, model: str, effort: str | None,
     """Run the extract -> validate -> retry loop. Returns a JSON-serialisable record."""
     kw = request_kwargs(model, effort, use_fallback)
     create = client.beta.messages.create if "betas" in kw else client.messages.create
-    messages: list = [{"role": "user", "content": user_message(chunk)}]
+    messages: list = [{"role": "user", "content": user_message(chunk, model_text(chunk, prompt_version))}]
     usage = Counter()
     attempts = []
     extraction = None
     direction_dropped: list[dict] = []
 
     for attempt in range(max_retries + 1):
-        resp = create(system=system_blocks(filer, prompt_version), messages=messages, **kw)
+        resp = create(system=system_blocks(filer, prompt_version, chunk["fiscal_year"]), messages=messages, **kw)
         usage.update(_usage_dict(resp.usage))
         served_by = getattr(resp, "model", model)
 
@@ -297,7 +324,7 @@ def process_chunk(client, chunk: dict, filer: dict, args) -> dict:
     if raw["valid"]:
         result = LLMExtraction.model_validate(raw["extraction"])
         entities = [e.model_dump(mode="json") for e in result.entities]
-        kept, dropped = split_by_evidence(result, chunk["text"])
+        kept, dropped = split_by_evidence(result, model_text(chunk, args.prompt_version))
         dropped = [{"edge": e, "reason": "direction: COMPETES_WITH points into the filer"}
                    for e in raw.get("direction_dropped", [])] + dropped
         ref = ChunkRef(chunk_id=chunk["chunk_id"], cik=chunk["cik"], accession=chunk["accession"],

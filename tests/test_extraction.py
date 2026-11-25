@@ -225,3 +225,79 @@ def test_clean_legacy_cache_entry_is_still_used(args):
     client = FakeClient([])
     rec = rx.process_chunk(client, CHUNK, FILER, args)
     assert rec["cached"] and client.calls == []
+
+
+# -- attribute-aware evaluation + v3 prompt ------------------------------------
+
+def _score(tmp_path, gold_edges, pred_rels, entities=None):
+    import contextlib, io
+    d = tmp_path / "p"; d.mkdir(exist_ok=True)
+    ents = entities or [{"canonical_name": n, "mentioned_as": []} for r in pred_rels for n in (r["source"], r["target"])]
+    (d / "c1.json").write_text(json.dumps({"entities": ents, "relationships": pred_rels}))
+    g = tmp_path / "g.jsonl"; g.write_text(json.dumps({"chunk_id": "c1", "edges": gold_edges}) + "\n")
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        eval_gold.score(eval_gold.load_gold(g), d, verbose=False)
+    return buf.getvalue()
+
+
+def _rel(src, rel, tgt, **kw):
+    return {"source": src, "rel_type": rel, "target": tgt, **kw}
+
+
+def test_eval_requires_supply_type_when_gold_gives_it(tmp_path):
+    gold = [_rel("Samsung", "SUPPLIER_OF", "NVIDIA", supply_type="FOUNDRY"),
+            _rel("Samsung", "SUPPLIER_OF", "NVIDIA", supply_type="COMPONENTS")]
+    both = [_rel("Samsung", "SUPPLIER_OF", "NVIDIA", supply_type="FOUNDRY"),
+            _rel("Samsung", "SUPPLIER_OF", "NVIDIA", supply_type="COMPONENTS")]
+    assert "Precision: 1.000" in _score(tmp_path, gold, both)       # two roles = two correct edges
+    wrong = [_rel("Samsung", "SUPPLIER_OF", "NVIDIA", supply_type="FOUNDRY"),
+             _rel("Samsung", "SUPPLIER_OF", "NVIDIA", supply_type="MATERIALS")]
+    out = _score(tmp_path, gold, wrong)
+    assert "Precision: 0.500" in out and "Recall:    0.500" in out
+
+
+def test_eval_expands_list_activity_into_one_edge_each(tmp_path):
+    gold = [_rel("Diodes", "OPERATES_IN", "China", activity=["MANUFACTURING", "RND"])]
+    preds = [_rel("Diodes", "OPERATES_IN", "China", activity="MANUFACTURING"),
+             _rel("Diodes", "OPERATES_IN", "China", activity="RND"),
+             _rel("Diodes", "OPERATES_IN", "China", activity="SALES")]
+    out = _score(tmp_path, gold, preds)
+    assert "Recall:    1.000" in out and "(2/3 predicted" in out
+
+
+def test_eval_checks_revenue_share_and_ignores_attrs_gold_omits(tmp_path):
+    gold = [_rel("Applied", "SUPPLIER_OF", ["Customer 1 (APPLIED MATERIALS INC /DE FY2025)"], revenue_share_pct=19),
+            _rel("TSMC", "SUPPLIER_OF", "Applied")]  # no supply_type in gold -> any prediction type matches
+    preds = [_rel("Applied", "SUPPLIER_OF", "Customer 1 (Applied Materials, Inc. FY2025)", revenue_share_pct=19.0, supply_type="EQUIPMENT"),
+             _rel("TSMC", "SUPPLIER_OF", "Applied", supply_type="FOUNDRY")]
+    assert "Precision: 1.000" in _score(tmp_path, gold, preds)
+    preds[0]["revenue_share_pct"] = 15.0
+    assert "Precision: 0.500" in _score(tmp_path, gold, preds)
+
+
+def test_v3_prompt_adds_customer_rule_and_fiscal_year_only_for_v3():
+    v3 = rx.system_blocks(FILER, "v3", 2026)
+    assert "UNNAMED CUSTOMERS" in v3[0]["text"] and "country or a broad region" in v3[0]["text"]  # v2 rules kept
+    assert "FISCAL YEAR OF THIS FILING: FY2026" in v3[1]["text"]
+    assert "FISCAL YEAR" not in rx.system_blocks(FILER, "v2", 2026)[1]["text"]
+
+
+def test_v5_adds_naming_and_multi_activity_rules_on_top_of_v4():
+    v4 = rx.system_blocks(FILER, "v4", 2026)[0]["text"]
+    v5 = rx.system_blocks(FILER, "v5", 2026)[0]["text"]
+    assert v5.startswith(v4) and v5 != v4
+    assert "England, Scotland, Wales" in v5 and "'United Kingdom'" in v5 and "one OPERATES_IN edge per activity" in v5
+    assert rx.model_text({"text": "a", "text_annotated": "b"}, "v5") == "b"   # v5 also gets the tagged facility text
+
+
+def test_eval_supply_type_list_means_any_of_and_partners_with_is_symmetric(tmp_path):
+    gold = [_rel("Nuvoton", "SUPPLIER_OF", "Diodes", supply_type=["FOUNDRY", "MATERIALS"]),
+            _rel("Diodes", "PARTNERS_WITH", "Keylink")]
+    preds = [_rel("Nuvoton", "SUPPLIER_OF", "Diodes", supply_type="MATERIALS"),   # one hedge label is enough
+             _rel("Keylink", "PARTNERS_WITH", "Diodes")]                          # reversed, symmetric
+    out = _score(tmp_path, gold, preds)
+    assert "Precision: 1.000" in out and "Recall:    1.000" in out
+    wrong = [_rel("Nuvoton", "SUPPLIER_OF", "Diodes", supply_type="EQUIPMENT"),
+             _rel("Keylink", "COMPETES_WITH", "Diodes")]
+    assert "Recall:    0.000" in _score(tmp_path, gold, wrong)

@@ -7,7 +7,13 @@ Gold file (JSONL), one line per labeled chunk:
      {"source": ["TSMC", "Taiwan Semiconductor Manufacturing Company"],
       "rel_type": "SUPPLIER_OF", "target": "NVIDIA Corp"}
    ]}
-A source/target may be a list of acceptable names. Extra keys (text, notes) are ignored.
+A source/target may be a list of acceptable names. Optional attributes
+(supply_type, activity, revenue_share_pct, is_sole_source), when present on a gold edge, must also
+match the prediction (revenue_share_pct within 0.5). A list-valued attribute means one gold edge per
+value for `activity` (one edge per activity): "activity": ["MANUFACTURING", "RND"] is two gold edges.
+A list-valued `supply_type` means "any of these" (a hedge between labels for one purchase, e.g.
+["FOUNDRY", "MATERIALS"] for wafers); give a company's separate roles as separate gold edges instead.
+PARTNERS_WITH is symmetric, so it matches in either direction. Attributes the gold omits are not checked. Extra keys (text, notes) are ignored.
 A labeled chunk with "edges": [] means "nothing should be extracted here".
 
 Matching: (source, rel_type, target) after ontology.normalize_name. A predicted
@@ -45,6 +51,24 @@ def normalize_name(name: str) -> str:
     return _ontology_normalize(re.sub(r"/[A-Za-z]{2,4}/?", " ", name))
 
 
+ATTRS = ("supply_type", "activity", "revenue_share_pct", "is_sole_source")
+ANY_OF_ATTRS = {"supply_type"}   # list = alternatives; every other list-valued attribute expands to one edge each
+SYMMETRIC_RELS = {"PARTNERS_WITH"}
+
+
+def _expand(edge: dict) -> list[dict]:
+    """One attribute-dict per combination of list-valued attributes on a gold edge."""
+    variants: list[dict] = [{}]
+    for k in ATTRS:
+        if edge.get(k) is not None:
+            if k in ANY_OF_ATTRS:
+                variants = [{**v, k: edge[k]} for v in variants]
+                continue
+            values = edge[k] if isinstance(edge[k], list) else [edge[k]]
+            variants = [{**v, k: x} for v in variants for x in values]
+    return variants
+
+
 def _names(value) -> set[str]:
     values = value if isinstance(value, list) else [value]
     return {normalize_name(v) for v in values if v}
@@ -61,8 +85,9 @@ def load_gold(path: Path) -> dict[str, list[dict]]:
             missing = {"source", "rel_type", "target"} - set(e)
             if missing:
                 raise SystemExit(f"{path}:{n}: edge missing {sorted(missing)}")
-            edges.append({"source": _names(e["source"]), "rel_type": e["rel_type"],
-                          "target": _names(e["target"]), "raw": e})
+            for attrs in _expand(e):
+                edges.append({"source": _names(e["source"]), "rel_type": e["rel_type"],
+                              "target": _names(e["target"]), "attrs": attrs, "raw": {**e, **attrs}})
         gold[row["chunk_id"]] = edges
     return gold
 
@@ -76,14 +101,32 @@ def predicted_edges(record: dict) -> list[dict]:
     for r in record.get("relationships", []):
         s, t = normalize_name(r["source"]), normalize_name(r["target"])
         out.append({"source": aliases.get(s, {s}), "rel_type": r["rel_type"],
-                    "target": aliases.get(t, {t}), "raw": r})
+                    "target": aliases.get(t, {t}), "raw": r,
+                    "attrs": {k: r[k] for k in ATTRS if r.get(k) is not None}})
     return out
 
 
+def _attrs_match(pred: dict, gold: dict) -> bool:
+    for k, want in gold["attrs"].items():
+        got = pred["attrs"].get(k)
+        if k == "revenue_share_pct":
+            if got is None or abs(float(got) - float(want)) > 0.5:
+                return False
+        elif k in ANY_OF_ATTRS and isinstance(want, list):
+            if got not in want:
+                return False
+        elif got != want:
+            return False
+    return True
+
+
 def _match(pred: dict, gold: dict) -> bool:
-    return (pred["rel_type"] == gold["rel_type"]
-            and bool(pred["source"] & gold["source"])
-            and bool(pred["target"] & gold["target"]))
+    if pred["rel_type"] != gold["rel_type"] or not _attrs_match(pred, gold):
+        return False
+    forward = bool(pred["source"] & gold["source"]) and bool(pred["target"] & gold["target"])
+    backward = (gold["rel_type"] in SYMMETRIC_RELS
+                and bool(pred["source"] & gold["target"]) and bool(pred["target"] & gold["source"]))
+    return forward or backward
 
 
 def score(gold: dict[str, list[dict]], pred_dir: Path, verbose: bool) -> None:
@@ -98,7 +141,9 @@ def score(gold: dict[str, list[dict]], pred_dir: Path, verbose: bool) -> None:
         preds = predicted_edges(json.loads(path.read_text()))
         used = set()
         matched_pred = set()
-        for gi, g in enumerate(gold_edges):
+        # most constrained gold edges first, so a loose edge can't take the prediction a stricter one needs
+        for gi in sorted(range(len(gold_edges)), key=lambda i: -len(gold_edges[i]["attrs"])):
+            g = gold_edges[gi]
             for pi, p in enumerate(preds):
                 if pi not in matched_pred and _match(p, g):
                     matched_pred.add(pi)

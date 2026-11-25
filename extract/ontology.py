@@ -390,8 +390,13 @@ NEO4J_LABELS = {
 #   Product:      normalized name + owning company
 #   Geography:    normalized name
 #   RiskCategory: name (fixed vocabulary, seed once)
-# Edge MERGE key: (source, rel_type, target, fiscal_year). On match, append source_chunk_id to
-# a `source_chunk_ids` list and keep the max confidence, so re-running ingestion is idempotent.
+# Edge MERGE key: (source, rel_type, target, fiscal_year, discriminator), where the discriminator is
+# supply_type for SUPPLIER_OF and activity for OPERATES_IN (null for every other rel_type). One company
+# can play two roles for the same customer (Samsung is both foundry and memory supplier to NVIDIA), and
+# is_sole_source / revenue_share_pct can differ per role, so each role is its own edge. On match, append
+# source_chunk_id to a `source_chunk_ids` list and keep the max confidence, so re-running ingestion is
+# idempotent. Parallel edges double-count: queries that rank or count suppliers or locations must use
+# DISTINCT on the endpoint node (e.g. RETURN s.name, count(DISTINCT c)), never count(edge).
 
 
 if __name__ == "__main__":
