@@ -17,7 +17,7 @@ python -m extract.eval_gold --gold <gold.jsonl> --model claude-sonnet-5-5__v7 -v
 python -m extract.adjudicate_heldout --dir heldout2 --models claude-sonnet-5-5__v6   # corrected-gold scores, next to the original
 ```
 
-Needs `EDGAR_IDENTITY` and `ANTHROPIC_API_KEY` in `.env`. Tests: `pytest`.
+Setup (Python 3.12): `pip install -r requirements.txt`. Needs `EDGAR_IDENTITY` and `ANTHROPIC_API_KEY` in `.env`. Tests: `pytest`.
 
 ## Graph
 
@@ -34,8 +34,6 @@ One company can have several relationships to another (one per year and per role
 MATCH (s:Company)-[:SUPPLIER_OF]->(c:Company)
 RETURN s.name, count(DISTINCT c) AS customers ORDER BY customers DESC;
 ```
-
-Python dependencies include `neo4j`.
 
 ## Evaluation sets
 | Set | Chunks | Role |
