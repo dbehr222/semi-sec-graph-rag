@@ -2,7 +2,7 @@
 
 Knowledge-graph and vector RAG over SEC filings for the semiconductor supply chain. This repo covers the first half:
 company universe, 10-K download, section split, chunking, LLM extraction against a closed ontology, and evaluation.
-Neo4j loading is in place; no pgvector or retrieval yet.
+It also has Neo4j loading and hybrid (graph + vector) question answering.
 
 ## Pipeline
 
@@ -34,6 +34,25 @@ One company can have several relationships to another (one per year and per role
 MATCH (s:Company)-[:SUPPLIER_OF]->(c:Company)
 RETURN s.name, count(DISTINCT c) AS customers ORDER BY customers DESC;
 ```
+
+## Ask questions
+
+```bash
+docker compose up -d                  # Neo4j and Postgres (pgvector)
+python -m retrieval.index             # embed the graph's chunks with a local model (free, once)
+python -m retrieval.ask "How are Applied Materials and NVIDIA connected through the supply chain?"
+```
+
+`--no-llm` shows only what was retrieved and `--compare` shows vector-only against vector+graph; both are free.
+The written answer uses Claude Haiku by default (about 12k input tokens a question).
+
+Good questions for a demo, with the three companies loaded:
+- "Which companies fabricate, assemble or supply memory for NVIDIA?" (try `--compare`)
+- "How are Applied Materials and NVIDIA connected through the supply chain?"
+- "How do export controls affect Applied Materials compared with NVIDIA?"
+
+Limits: only NVDA, DIOD and AMAT filings are loaded; names in a question are matched literally against the graph;
+the citation check confirms an id was retrieved, not that the passage supports the sentence.
 
 ## Evaluation sets
 | Set | Chunks | Role |

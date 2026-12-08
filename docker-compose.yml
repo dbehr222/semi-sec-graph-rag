@@ -9,5 +9,16 @@ services:
     volumes:
       - neo4j_data:/data
 
+  postgres:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "127.0.0.1:5433:5432"   # 5433 so it can't clash with a locally installed Postgres
+    environment:
+      POSTGRES_DB: sec_rag
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-${NEO4J_PASSWORD}}"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
 volumes:
   neo4j_data:
+  pg_data:

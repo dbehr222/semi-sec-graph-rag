@@ -16,5 +16,10 @@ pydantic==2.14.4
 # Graph
 neo4j==6.4.1
 
+# Retrieval
+fastembed==0.9.1
+psycopg[binary]==3.3.10
+pgvector==0.5.1
+
 # Tests
 pytest==9.2.0
