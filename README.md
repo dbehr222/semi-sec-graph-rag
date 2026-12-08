@@ -2,7 +2,7 @@
 
 Knowledge-graph and vector RAG over SEC filings for the semiconductor supply chain. This repo covers the first half:
 company universe, 10-K download, section split, chunking, LLM extraction against a closed ontology, and evaluation.
-No Neo4j or pgvector yet.
+Neo4j loading is in place; no pgvector or retrieval yet.
 
 ## Pipeline
 
@@ -18,6 +18,24 @@ python -m extract.adjudicate_heldout --dir heldout2 --models claude-sonnet-5-5__
 ```
 
 Needs `EDGAR_IDENTITY` and `ANTHROPIC_API_KEY` in `.env`. Tests: `pytest`.
+
+## Graph
+
+```bash
+python -m extract.resolve                      # extraction JSON -> data/processed/graph/*.csv
+docker compose up -d                           # Neo4j; needs NEO4J_PASSWORD (8+ chars) in .env
+python -m extract.load_neo4j --replace         # then open http://localhost:7474
+```
+
+One company can have several relationships to another (one per year and per role), so count companies with
+`DISTINCT`, never relationships:
+
+```cypher
+MATCH (s:Company)-[:SUPPLIER_OF]->(c:Company)
+RETURN s.name, count(DISTINCT c) AS customers ORDER BY customers DESC;
+```
+
+Python dependencies include `neo4j`.
 
 ## Evaluation sets
 | Set | Chunks | Role |

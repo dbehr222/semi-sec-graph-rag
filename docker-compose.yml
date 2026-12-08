@@ -1,0 +1,13 @@
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    ports:
+      - "127.0.0.1:7474:7474"   # browser UI
+      - "127.0.0.1:7687:7687"   # bolt (the loader)
+    environment:
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?add NEO4J_PASSWORD=... to .env (8+ characters)}"
+    volumes:
+      - neo4j_data:/data
+
+volumes:
+  neo4j_data:
