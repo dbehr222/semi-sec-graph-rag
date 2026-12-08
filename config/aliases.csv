@@ -1,0 +1,15 @@
+type,alias,canonical,note
+COMPANY,TSMC,Taiwan Semiconductor Manufacturing Company Limited,acronym
+COMPANY,AMD,Advanced Micro Devices,acronym
+COMPANY,Amazon,Amazon Com,matches the SEC registrant name
+COMPANY,Samsung,Samsung Electronics,short form
+COMPANY,Huawei Technologies,Huawei,short form
+COMPANY,Mellanox Technologies,Mellanox,short form
+COMPANY,Foxconn,Hon Hai Precision Industry,trade name
+COMPANY,Kyrocera,Kyocera,misspelled in the DIOD filing
+COMPANY,onsemi,ON Semiconductor,trade name
+COMPANY,Marvell,Marvell Technology,short form
+COMPANY,Micron,Micron Technology,short form
+COMPANY,Broadcom,Broadcom,
+PRODUCT,GFN,GeForce NOW,acronym
+PRODUCT,Silicon Carbide diodes and MOSFETs,SiC diodes and MOSFETs,same product line
