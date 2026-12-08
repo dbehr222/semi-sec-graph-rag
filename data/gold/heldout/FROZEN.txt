@@ -1,0 +1,20 @@
+HELD-OUT SET FROZEN
+date: 2026-11-24
+prompt version: v5
+sha256 of the assembled v5 system prompt (build_ontology_prompt() + PROMPT_ADDENDA['v5']): ed343bd1e54e291f96024eebee2b1e1e03c4a87f1bee50e4d9c0d2170b3488d8
+sha256 of extract/run_extraction.py (holds the v5 addendum and the request logic): eef499248d10c6a79c0d24930d7d44372b0ddb55dd14f8dc348d2c4d516d641a
+sha256 of extract/ontology.py: 4626cc70cf408fc68895a732c0a9310646b4aa42fdee64ecf02f7c41b6295da8
+models used in the pilot: claude-sonnet-5-5 (primary), claude-haiku-5-5
+sha256 of data/pilot_sample.txt: 965cbc0805df20977b9dc09bd068d401ce87fe91e82b20276c708a9562807266
+sha256 of data/gold/pilot_gold.jsonl: 3d61052376f0032678ef11cbc29a538ed6251c85ace8cf187205b945ac902548
+sha256 of data/gold/heldout/heldout_gold.template.jsonl: 2d15541282bd1b9c115486d5d4b9069bcdbd322d32a4009b79ef2ab353c1af49
+
+Run extraction once on this set. No prompt or ontology edits after labels are written.
+
+==== NOTE 2026-11-27: labeling rules unified across all gold sets (see docs/labeling_rules.md) ====
+- data/gold/pilot_gold.jsonl was relabeled under the countries-only OPERATES_IN rule (3 region edges removed; chunk ids unchanged;
+  the previous file is kept as data/gold/pilot_gold.before_rules2.jsonl). Its sha256 is now 4c29fdba02a9d0fca42af2ad1ac6ce687c8fced1e33a316fa1999c567c2f5316; the pilot hash recorded above is the old one.
+- The ORIGINAL held-out gold files are unchanged. Rule changes are applied only in the adjudication files
+  (adjudication.json, *_gold.adjudicated*.jsonl), never to the original gold.
+- Prompt v7 (countries only; capacity-supply rule) now exists. It has NOT been run on this set and cannot be tested cleanly here.
+  assembled-prompt sha256: v6 4045d8e529b7a102ae70c9677086120986279eff20a8bf7b3ba948448745e8b6 (unchanged since freeze), v6.1 8a0ac159fab20c49a6c5171bec587f9a0546836b98db49c5931ec65ef761027a, v7 4fd40722a03c41510b2f9e3327683c4e84d99d02a83e10228b8db156155cdcfb

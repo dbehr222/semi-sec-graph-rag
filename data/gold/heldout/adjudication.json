@@ -1,0 +1,416 @@
+[
+ {
+  "id": "FP1",
+  "chunk_id": "5128774f56b42697",
+  "kind": "fp",
+  "edge": "Micron Technology, Inc. EXPOSED_TO_RISK TARIFFS_TRADE",
+  "verdict": "ambiguous",
+  "why": "Sentence says MU 'may be impacted by unfavorable changes in currency exchange rates, import/export restrictions, and other trade regulations, including tariffs': explicit, but one of three related factors inside a competition paragraph.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Micron Technology, Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "TARIFFS_TRADE"
+   }
+  }
+ },
+ {
+  "id": "FP2",
+  "chunk_id": "5128774f56b42697",
+  "kind": "fp",
+  "edge": "Micron Technology, Inc. EXPOSED_TO_RISK FX_INTEREST_RATES",
+  "verdict": "ambiguous",
+  "why": "Same sentence as FP1; currency exchange rates is the first of three named factors.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Micron Technology, Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "FX_INTEREST_RATES"
+   }
+  }
+ },
+ {
+  "id": "FP3",
+  "chunk_id": "46e3aed8c70d210f",
+  "kind": "fp",
+  "edge": "Micron Technology, Inc. EXPOSED_TO_RISK SUPPLIER_CONCENTRATION",
+  "verdict": "ambiguous",
+  "why": "'Certain materials are primarily available in a limited number of countries' fits 'limited source', but the next sentence says the materials are 'generally available from multiple suppliers'.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Micron Technology, Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "SUPPLIER_CONCENTRATION"
+   }
+  }
+ },
+ {
+  "id": "FP4",
+  "chunk_id": "46e3aed8c70d210f",
+  "kind": "fp",
+  "edge": "Micron Technology, Inc. EXPOSED_TO_RISK TARIFFS_TRADE",
+  "verdict": "model_error",
+  "why": "Tariffs is one item in 'regional conflicts, acts of war, civil unrest, labor disruptions, cyberattacks, sanctions, tariffs, weather related events, embargoes...': a generic hazard list, not about tariffs.",
+  "patch": null
+ },
+ {
+  "id": "FP5",
+  "chunk_id": "46e3aed8c70d210f",
+  "kind": "fp",
+  "edge": "Micron Technology, Inc. EXPOSED_TO_RISK CYBERSECURITY",
+  "verdict": "model_error",
+  "why": "Same generic hazard list as FP4; 'cyberattacks' is one of ten items (the model's own confidence was 0.5).",
+  "patch": null
+ },
+ {
+  "id": "FP6",
+  "chunk_id": "33624804a987f021",
+  "kind": "fp",
+  "edge": "Micron Technology, Inc. PARTNERS_WITH United States Department of Commerce",
+  "verdict": "model_error",
+  "why": "A government funding agreement is not a joint venture, alliance or co-development partnership, and a federal agency is not a company.",
+  "patch": null
+ },
+ {
+  "id": "FP7",
+  "chunk_id": "33624804a987f021",
+  "kind": "fp",
+  "edge": "Micron Technology, Inc. OPERATES_IN United States (MANUFACTURING)",
+  "verdict": "gold_error",
+  "why": "Text: funding 'for the construction of fab facilities in Idaho and New York' and to 'expand and modernize our fab in Virginia'. Micron's US fab presence is stated; the gold has no edge for the chunk.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Micron Technology, Inc.",
+    "rel_type": "OPERATES_IN",
+    "target": "United States"
+   }
+  }
+ },
+ {
+  "id": "FP8",
+  "chunk_id": "b275cff9bbbc6866",
+  "kind": "fp",
+  "edge": "Micron Technology, Inc. EXPOSED_TO_RISK REGULATORY_ANTITRUST",
+  "verdict": "ambiguous",
+  "why": "'The technology industry is subject to intense media, political, and regulatory scrutiny... government investigations' is about regulatory scrutiny, but the chunk is about tariffs and the category says 'antitrust'.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Micron Technology, Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "REGULATORY_ANTITRUST"
+   }
+  }
+ },
+ {
+  "id": "FP9",
+  "chunk_id": "fadfc1dcd26164eb",
+  "kind": "fp",
+  "edge": "Rafael Sotomayor DIRECTOR_OF NXP Semiconductors N.V.",
+  "verdict": "gold_error",
+  "why": "The officer table lists his position as 'Executive Director, President and Chief Executive Officer'. 'Executive Director' is a board seat; the gold labeled only OFFICER_OF. (Borderline: relies on the title wording.)",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Rafael Sotomayor",
+    "rel_type": "DIRECTOR_OF",
+    "target": "NXP Semiconductors N.V."
+   }
+  }
+ },
+ {
+  "id": "FP10",
+  "chunk_id": "45a0ea54e61aa835",
+  "kind": "fp",
+  "edge": "NXP Semiconductors N.V. EXPOSED_TO_RISK EXPORT_CONTROLS",
+  "verdict": "ambiguous",
+  "why": "Export controls are named in two bullets ('enhanced export controls on certain products', 'sanctions, export controls or other penalties'), but only as examples inside bullets whose subject is trade barriers and instability. The gold accepted TARIFFS_TRADE from the same bullet.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "NXP Semiconductors N.V.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "EXPORT_CONTROLS"
+   }
+  }
+ },
+ {
+  "id": "FP11",
+  "chunk_id": "45a0ea54e61aa835",
+  "kind": "fp",
+  "edge": "NXP Semiconductors N.V. EXPOSED_TO_RISK FX_INTEREST_RATES",
+  "verdict": "ambiguous",
+  "why": "REVISED (was gold error). A dedicated bullet in form, but a noun-phrase fragment completing the lead-in 'If any of the following international business risks were to materialize…'. Under the fragment-list convention it is a list item, so the gold's omission is defensible. A dedicated bullet: 'volatility in foreign currency exchange rates, in particular with respect to the U.S. dollar, and transfer restrictions, in particular in mainland China'.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "NXP Semiconductors N.V.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "FX_INTEREST_RATES"
+   }
+  }
+ },
+ {
+  "id": "FP12",
+  "chunk_id": "67dc504803ef85b0",
+  "kind": "fp",
+  "edge": "NXP Semiconductors N.V. EXPOSED_TO_RISK REGULATORY_ANTITRUST",
+  "verdict": "model_error",
+  "why": "The chunk is about changes in tax law ('the tax laws in the European Union, U.S. and other countries... could change'). The controlled vocabulary has no tax category and the model forced the nearest-sounding one (confidence 0.5).",
+  "patch": null
+ },
+ {
+  "id": "FP13",
+  "chunk_id": "ab24f411497b5961",
+  "kind": "fp",
+  "edge": "Broadcom Inc. OPERATES_IN Asia (MANUFACTURING)",
+  "verdict": "model_error",
+  "why": "REVISED (was gold error). 'We also have a long history of operating in Asia where we manufacture…' is true, but OPERATES_IN is labeled with countries only (Asia is a region), so an edge to 'Asia' is a model error.",
+  "patch": null
+ },
+ {
+  "id": "FP14",
+  "chunk_id": "95761cf9c028001f",
+  "kind": "fp",
+  "edge": "Broadcom Inc. EXPOSED_TO_RISK EXPORT_CONTROLS",
+  "verdict": "model_error",
+  "why": "Only in 'import/export restrictions (including with regards to advanced technologies)', one of ~14 bullets in a generic list of international-operations factors; no dedicated discussion.",
+  "patch": null
+ },
+ {
+  "id": "FP15",
+  "chunk_id": "95761cf9c028001f",
+  "kind": "fp",
+  "edge": "Broadcom Inc. EXPOSED_TO_RISK TAIWAN_CONCENTRATION",
+  "verdict": "model_error",
+  "why": "Only a parenthetical, 'geopolitical turmoil (including China-Taiwan relations)', inside a list. A concentration category needs concentration of operations or suppliers, not a mention of a place (confidence 0.5).",
+  "patch": null
+ },
+ {
+  "id": "FP16",
+  "chunk_id": "95761cf9c028001f",
+  "kind": "fp",
+  "edge": "Broadcom Inc. EXPOSED_TO_RISK CYBERSECURITY",
+  "verdict": "model_error",
+  "why": "Only 'state-sponsored or politically motivated cyber-attacks' inside the same list (confidence 0.5).",
+  "patch": null
+ },
+ {
+  "id": "FP17",
+  "chunk_id": "6642c5b7764e4e01",
+  "kind": "fp",
+  "edge": "Broadcom Inc. SUPPLIER_OF Customer 1 (Broadcom Inc. FY2025), 32%",
+  "verdict": "gold_error",
+  "why": "Naming artifact, paired with FN16. The model followed the v3 convention 'Customer N (FILER FYyyyy)'; the gold wrote 'Customer 1'. Same edge: 'Direct sales to one semiconductor solutions customer, which is a distributor, accounted for 32%'.",
+  "patch": {
+   "op": "rename_target",
+   "from": "Customer 1",
+   "to": [
+    "Customer 1",
+    "Customer 1 (Broadcom Inc. FY2025)"
+   ]
+  }
+ },
+ {
+  "id": "FP18",
+  "chunk_id": "6642c5b7764e4e01",
+  "kind": "fp",
+  "edge": "Broadcom Inc. OPERATES_IN Malaysia (SALES)",
+  "verdict": "ambiguous",
+  "why": "Evidence is 'we recognize revenue for the majority of our products when title and control transfer in Penang, Malaysia': a contract-mechanics statement. It implies a sales/logistics hub, but is not an explicit presence statement.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Broadcom Inc.",
+    "rel_type": "OPERATES_IN",
+    "target": "Malaysia"
+   }
+  }
+ },
+ {
+  "id": "FP19",
+  "chunk_id": "6642c5b7764e4e01",
+  "kind": "fp",
+  "edge": "Broadcom Inc. OPERATES_IN China (SALES)",
+  "verdict": "gold_error",
+  "why": "Text: '17% and 20%... of our net revenue came from shipments or deliveries to China (including Hong Kong)'. That is significant sales in China, which the pilot gold labels the same way (AMAT China SALES).",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Broadcom Inc.",
+    "rel_type": "OPERATES_IN",
+    "target": "China"
+   }
+  }
+ },
+ {
+  "id": "FN1",
+  "chunk_id": "c0bf9b7a6e0cb1d5",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. OPERATES_IN Malaysia",
+  "verdict": "model_error",
+  "why": "Table row 'Kuala Lumpur, Malaysia 100% — — Micro-processors, ADAS/Radar...' (a site with ownership % and products). The header is cut off by the chunk boundary, but the row is clearly a site. Model emitted no OPERATES_IN at all.",
+  "patch": null
+ },
+ {
+  "id": "FN2",
+  "chunk_id": "c0bf9b7a6e0cb1d5",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. OPERATES_IN China",
+  "verdict": "model_error",
+  "why": "Table row 'Tianjin, China 100% — — ...' plus the sales-region sentence. Missed.",
+  "patch": null
+ },
+ {
+  "id": "FN3",
+  "chunk_id": "c0bf9b7a6e0cb1d5",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. OPERATES_IN Japan",
+  "verdict": "model_error",
+  "why": "Only in 'Our sales and marketing teams are organized into six regions, which are EMEA, the Americas, Japan, South Korea, China and South Asia Pacific': NXP's own sales teams in a named country. Weaker than a site row.",
+  "patch": null
+ },
+ {
+  "id": "FN4",
+  "chunk_id": "c0bf9b7a6e0cb1d5",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. OPERATES_IN South Korea",
+  "verdict": "model_error",
+  "why": "Same sales-region sentence as FN3.",
+  "patch": null
+ },
+ {
+  "id": "FN5",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF Apple",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN6",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF Aptiv",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN7",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF Aumovio",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN8",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF Bosch",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN9",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF Denso",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN10",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF Harman Auto",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN11",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF Hyundai",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN12",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF LGE Automotive",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN13",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF Samsung",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN14",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. SUPPLIER_OF Visteon",
+  "verdict": "model_error",
+  "why": "'Our 10 largest end customers, some of whom are supplied by distributors, in alphabetical order, are Apple, Aptiv, Aumovio, Bosch, Denso, Harman Auto, Hyundai, LGE Automotive, Samsung and Visteon.' The filing calls them its customers; the model extracted only the distributors.",
+  "patch": null
+ },
+ {
+  "id": "FN15",
+  "chunk_id": "abd05590601c8e79",
+  "kind": "fn",
+  "edge": "NXP Semiconductors N.V. EXPOSED_TO_RISK CUSTOMER_CONCENTRATION",
+  "verdict": "ambiguous",
+  "why": "'Avnet accounted for 23% of our revenue in 2025' is a concentration fact, but it sits in an Item 1 sales paragraph that does not present it as a risk.",
+  "patch": {
+   "op": "remove",
+   "edge": {
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "CUSTOMER_CONCENTRATION"
+   }
+  }
+ },
+ {
+  "id": "FN16",
+  "chunk_id": "6642c5b7764e4e01",
+  "kind": "fn",
+  "edge": "Broadcom Inc. SUPPLIER_OF Customer 1",
+  "verdict": "gold_error",
+  "why": "Naming artifact: this is the same edge as FP17 (the gold's 'Customer 1' vs the model's convention name).",
+  "patch": null
+ },
+ {
+  "id": "RULE1",
+  "chunk_id": "c0bf9b7a6e0cb1d5",
+  "kind": "rule",
+  "edge": "NXP Semiconductors N.V. EXPOSED_TO_RISK CAPACITY_SUPPLY_CONSTRAINT",
+  "verdict": "rule_change",
+  "why": "New labeling rule: a sentence about not getting enough supply counts as CAPACITY_SUPPLY_CONSTRAINT. 'Some of our suppliers provide us with materials on a just-in-time basis… but exposes us to potential supply chain interruptions' is such a sentence and was deliberately left unlabeled under the old practice. (Judgment: 'interruptions' read as not getting supply. The neighboring sentence about constraints leading to longer-term contracts describes the market, not a risk to the filer, and stays unlabeled.)",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "NXP Semiconductors N.V.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "CAPACITY_SUPPLY_CONSTRAINT"
+   }
+  }
+ }
+]

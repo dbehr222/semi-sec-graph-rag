@@ -1,0 +1,16 @@
+# held-out sample: 15 chunks, seed=20261124, tickers=MU,NXPI,AVGO
+5128774f56b42697  # MU 10-K/2026/Item1 base
+46e3aed8c70d210f  # MU 10-K/2026/Item1 base
+33624804a987f021  # MU 10-K/2026/Item1A base
+b275cff9bbbc6866  # MU 10-K/2026/Item1A base
+c0bf9b7a6e0cb1d5  # NXPI 10-K/2025/Item1 base
+abd05590601c8e79  # NXPI 10-K/2025/Item1 base
+fadfc1dcd26164eb  # NXPI 10-K/2025/Item1 extra
+45a0ea54e61aa835  # NXPI 10-K/2025/Item1A base
+67dc504803ef85b0  # NXPI 10-K/2025/Item1A base
+93143fac9d90e87f  # AVGO 10-K/2025/Item1 base
+ab24f411497b5961  # AVGO 10-K/2025/Item1 base
+95761cf9c028001f  # AVGO 10-K/2025/Item1A base
+631c69fa0e2a40bb  # AVGO 10-K/2025/Item1A base
+df1f2c1340391949  # AVGO 10-K/2025/Item7 extra
+6642c5b7764e4e01  # AVGO 10-K/2025/Item7 extra

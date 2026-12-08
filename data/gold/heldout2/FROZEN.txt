@@ -1,0 +1,37 @@
+HELD-OUT SET #2 FROZEN
+date: 2026-11-25
+prompt version: v6 (final; draft 1 is kept as 'v6-draft1' and was superseded before this set existed)
+sha256 of the assembled v6 system prompt (build_ontology_prompt() + PROMPT_ADDENDA['v6']): 4045d8e529b7a102ae70c9677086120986279eff20a8bf7b3ba948448745e8b6
+sha256 of extract/run_extraction.py: 4d19813b6cfdebeaee93b35aa3e9c1e382cc35ccdeafea4c09eb964d0b4a221b
+sha256 of extract/geo.py (place-name table): edb7b15fbb88365c5d20e6f20715f74226c1a4563d5059d9476e94ee0bad5bc2
+sha256 of extract/ontology.py: 4626cc70cf408fc68895a732c0a9310646b4aa42fdee64ecf02f7c41b6295da8
+sha256 of extract/eval_gold.py (scorer): c739ab3a0db1a535ffb9d2491ecb58a9811551b8319f57dc59be6d0eada8bb24
+models: claude-sonnet-5-5 (primary)
+sha256 of data/pilot_sample.txt: 965cbc0805df20977b9dc09bd068d401ce87fe91e82b20276c708a9562807266
+sha256 of data/gold/pilot_gold.jsonl: 3d61052376f0032678ef11cbc29a538ed6251c85ace8cf187205b945ac902548
+sha256 of data/gold/heldout/heldout_gold.jsonl (set #1, now development data): 4d72bdecacd66cef7c83dee3d725e0084324e9b76f1b78e484e5c27fde06cdb2
+selection seed: 20261125; tickers: AVGO, MRVL, ALAB, CRUS, SWKS
+
+These fingerprints were written BEFORE any chunk of this set was chosen.
+Run extraction once on this set. No prompt, ontology or geo-table edits after labels are written.
+Report the score on the ORIGINAL gold as the headline. If you adjudicate disagreements, do it in a separate file and report both.
+sha256 of heldout2_gold.template.jsonl (written after selection): 60434aa073a05f22fecde3dd12cea9877820957c40dd6c3f03a98e27796f9607
+
+==== POST-HOC NOTE 2026-11-25: v6.1 was added AFTER the labels were written ====
+Timeline: heldout2_gold.jsonl written 13:40:45; the v6.1 rule was added to extract/run_extraction.py at 13:41:47.
+v6.1 = v6 + one rule (bulleted risk lists: only complete-sentence bullets are risk statements; fragments completing a lead-in
+are list items), written from the user's labeling convention for risk lists. No model output on this set existed when it was
+written, and the rule's examples are invented (tests check they share no 5-word phrase with this set's chunks).
+Because it post-dates the labels, v6.1 is a POST-HOC variant. The headline for this set is v6 AS FROZEN.
+sha256 of the assembled v6 prompt, recomputed now (identical to the freeze above): 4045d8e529b7a102ae70c9677086120986279eff20a8bf7b3ba948448745e8b6
+sha256 of the assembled v6.1 prompt: 8a0ac159fab20c49a6c5171bec587f9a0546836b98db49c5931ec65ef761027a
+sha256 of extract/run_extraction.py now (differs from the freeze above only because v6.1 was added to it): 5940fa6cff9f3df8ffb02f682238d8fd098f5edba0103867b61f1244364b80a8
+Both versions are run ONCE each on this set, scored against the ORIGINAL gold (sha256 of heldout2_gold.jsonl: e8559ca2ceb239a4272f6eb37d478b59c12e48142d90100c614f10c4689463f0).
+
+==== NOTE 2026-11-27: labeling rules unified across all gold sets (see docs/labeling_rules.md) ====
+- data/gold/pilot_gold.jsonl was relabeled under the countries-only OPERATES_IN rule (3 region edges removed; chunk ids unchanged;
+  the previous file is kept as data/gold/pilot_gold.before_rules2.jsonl). Its sha256 is now 4c29fdba02a9d0fca42af2ad1ac6ce687c8fced1e33a316fa1999c567c2f5316; the pilot hash recorded above is the old one.
+- The ORIGINAL held-out gold files are unchanged. Rule changes are applied only in the adjudication files
+  (adjudication.json, *_gold.adjudicated*.jsonl), never to the original gold.
+- Prompt v7 (countries only; capacity-supply rule) now exists. It has NOT been run on this set and cannot be tested cleanly here.
+  assembled-prompt sha256: v6 4045d8e529b7a102ae70c9677086120986279eff20a8bf7b3ba948448745e8b6 (unchanged since freeze), v6.1 8a0ac159fab20c49a6c5171bec587f9a0546836b98db49c5931ec65ef761027a, v7 4fd40722a03c41510b2f9e3327683c4e84d99d02a83e10228b8db156155cdcfb

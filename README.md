@@ -1,0 +1,41 @@
+# semi-sec-graph-rag
+
+Knowledge-graph and vector RAG over SEC filings for the semiconductor supply chain. This repo covers the first half:
+company universe, 10-K download, section split, chunking, LLM extraction against a closed ontology, and evaluation.
+No Neo4j or pgvector yet.
+
+## Pipeline
+
+```bash
+python -m ingest.universe                                   # company universe -> data/universe.csv (config/companies.csv is the working copy)
+python -m ingest.download --tickers NVDA DIOD AMAT --years 3
+python -m ingest.sections --tickers NVDA DIOD AMAT
+python -m ingest.chunk    --tickers NVDA DIOD AMAT
+python -m extract.run_extraction --chunks 'data/processed/chunks/*.jsonl' --sample-file <ids.txt> \
+    --model claude-sonnet-5-5 --prompt-version v7 --input-price 2.00 --output-price 10.00
+python -m extract.eval_gold --gold <gold.jsonl> --model claude-sonnet-5-5__v7 -v
+python -m extract.adjudicate_heldout --dir heldout2 --models claude-sonnet-5-5__v6   # corrected-gold scores, next to the original
+```
+
+Needs `EDGAR_IDENTITY` and `ANTHROPIC_API_KEY` in `.env`. Tests: `pytest`.
+
+## Evaluation sets
+| Set | Chunks | Role |
+|---|---|---|
+| `data/pilot_sample.txt` + `data/gold/pilot_gold.jsonl` | 30 | development |
+| `data/gold/heldout/` | 15 | held-out, now development (used to write v6) |
+| `data/gold/heldout2/` | 15 | held-out for v6 (headline: 0.841 F1 on the original gold) |
+
+Each held-out folder has a `FROZEN.txt` fingerprinting the prompt and code at freeze time. Labeling conventions are in
+[docs/labeling_rules.md](docs/labeling_rules.md). **v7 has not been tested on any clean set**; it needs a new held-out set.
+
+## Known gaps
+- **Threshold customers.** A disclosure like "two customers (one distributor and one direct customer) whose revenues
+  represented 10% or more of total net revenue" (Marvell) is not extracted as customer edges: there is no exact share, and
+  the edge would carry almost no information for the queries this graph is for. The `CUSTOMER_CONCENTRATION` risk edge is
+  still captured. Revisit if a query needs it (a naming convention for threshold customers would be required).
+- **Unnamed-customer and named-customer rules** cover exact shares and named lists only.
+- **Sales-region presence** ("sales teams organized into regions: Japan, South Korea, China…") is only sometimes extracted
+  as `OPERATES_IN`.
+- **Run-to-run variation** is real on single chunks (an edge can appear or vanish between runs); differences of a few
+  points on 15 chunks are noise.

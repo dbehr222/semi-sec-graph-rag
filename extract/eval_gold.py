@@ -92,7 +92,12 @@ def load_gold(path: Path) -> dict[str, list[dict]]:
     return gold
 
 
-def predicted_edges(record: dict) -> list[dict]:
+def predicted_edges(record: dict, geo: bool = False) -> list[dict]:
+    if geo:  # measure what extract/geo.py would do to a stored result (v6 does it in code at run time)
+        from extract.geo import normalize_dicts
+
+        ents, rels, _ = normalize_dicts(record.get("entities", []), record.get("relationships", []))
+        record = {**record, "entities": ents, "relationships": rels}
     aliases: dict[str, set[str]] = {}
     for ent in record.get("entities", []):
         names = {normalize_name(ent["canonical_name"])} | {normalize_name(m) for m in ent.get("mentioned_as", [])}
@@ -129,7 +134,7 @@ def _match(pred: dict, gold: dict) -> bool:
     return forward or backward
 
 
-def score(gold: dict[str, list[dict]], pred_dir: Path, verbose: bool) -> None:
+def score(gold: dict[str, list[dict]], pred_dir: Path, verbose: bool, geo: bool = False) -> None:
     tp_pred = n_pred = tp_gold = n_gold = 0
     by_type = Counter()  # (rel_type, "tp"/"pred"/"gold")
     missing = []
@@ -138,7 +143,7 @@ def score(gold: dict[str, list[dict]], pred_dir: Path, verbose: bool) -> None:
         if not path.exists():
             missing.append(chunk_id)
             continue
-        preds = predicted_edges(json.loads(path.read_text()))
+        preds = predicted_edges(json.loads(path.read_text()), geo)
         used = set()
         matched_pred = set()
         # most constrained gold edges first, so a loose edge can't take the prediction a stricter one needs
@@ -208,6 +213,7 @@ def main() -> None:
     p.add_argument("--model", help="read predictions from data/processed/extractions/{model}/")
     p.add_argument("--pred-dir", type=Path, help="or point at a predictions directory directly")
     p.add_argument("-v", "--verbose", action="store_true", help="list false positives / negatives")
+    p.add_argument("--normalize-geo", action="store_true", help="apply extract/geo.py to stored predictions before scoring")
     p.add_argument("--write-template", type=Path, help="write a blank gold file to label, then exit")
     p.add_argument("--sample-file", type=Path)
     p.add_argument("--chunks")
@@ -220,7 +226,7 @@ def main() -> None:
         return
     if not args.gold or not (args.model or args.pred_dir):
         p.error("--gold and one of --model / --pred-dir are required")
-    score(load_gold(args.gold), args.pred_dir or PRED_ROOT / args.model, args.verbose)
+    score(load_gold(args.gold), args.pred_dir or PRED_ROOT / args.model, args.verbose, args.normalize_geo)
 
 
 if __name__ == "__main__":

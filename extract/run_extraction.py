@@ -38,6 +38,7 @@ import pandas as pd
 from dotenv import load_dotenv
 from pydantic import ValidationError
 
+from extract.geo import normalize_extraction
 from extract.ontology import (
     ChunkRef,
     LLMExtraction,
@@ -96,12 +97,55 @@ _V5_RULES = """- OPERATES_IN place names: the target is always a sovereign count
 - OPERATES_IN activities: when one sentence or line gives a place several activities, emit one OPERATES_IN edge per activity, all with the same target. 'Our headquarters, a large portion of our data center capacity, and some research and development are located in California' -> three edges to 'United States': HEADQUARTERS, OTHER (data center capacity), RND. 'We have engineering, sales support operations and manufacturing in Israel' -> RND, SALES and MANUFACTURING edges to 'Israel'. Use the same sentence as the evidence quote for each edge.
 """
 
+# v6 rules come from failure PATTERNS on the first held-out set, written with invented examples (no
+# company names, no text from those chunks). Geography is also normalized in code (extract/geo.py).
+_V6_DRAFT1_RULES = """- FILER AS SUPPLIER TO NAMED CUSTOMERS: when the text names companies as the filer's customers, emit FILER SUPPLIER_OF each named company, one edge per name, with the supply_type for what the filer sells (FINISHED_PRODUCTS for chips or systems, EQUIPMENT for fab or test equipment, MATERIALS, and so on). This covers 'largest customers', 'end customers' and customers that are served through distributors. Never stop partway through a list: every named customer gets its own edge. A distributor that resells the filer's products is DISTRIBUTES_FOR, not a SUPPLIER_OF customer. Example: 'Our largest customers, in alphabetical order, are Acme, Borealis and Cobalt.' -> FILER SUPPLIER_OF Acme, FILER SUPPLIER_OF Borealis, FILER SUPPLIER_OF Cobalt. If the sentence is longer than 300 characters, quote a contiguous fragment that contains the customer's name (for example 'Borealis and Cobalt').
+- EXPOSED_TO_RISK, strict: extract a risk category only when the sentence, bullet or heading you quote is about that risk: a heading, a dedicated bullet, or a sentence or paragraph that discusses it. A category that shows up only as one item in a list of examples or factors ('wars, cyber-attacks, sanctions, weather events, tariffs, embargoes') is not enough: skip it. Never quote a list of unrelated hazards as evidence. If the topic has no matching category in the controlled list (for example changes in tax law), emit nothing for it; do not pick the nearest-sounding category. Category names mean what they say: a CONCENTRATION category needs concentration of customers, suppliers or operations, not a passing mention of a country or a tension.
+- PARTNERS_WITH is only between companies (joint ventures, alliances, co-development, licensing). Government agencies, grants, subsidies and funding agreements are not partnerships: emit no PARTNERS_WITH edge for them.
+"""
+
+# v6 (final). Draft 1 made the model conservative everywhere in risk-factor text (risk recall 0.93 -> 0.67 on
+# the pilot, plus lost OFFERS/ACQUIRED edges), so the risk rule now says what counts as enough and fences off
+# the other relationship types. Written from failure patterns with invented examples; no held-out names.
+_V6_RULES = """- FILER AS SUPPLIER TO NAMED CUSTOMERS: when the text names companies as the filer's customers, emit FILER SUPPLIER_OF each named company, one edge per name, with the supply_type for what the filer sells (FINISHED_PRODUCTS for chips or systems, EQUIPMENT for fab or test equipment, MATERIALS, and so on). This covers 'largest customers', 'end customers' and customers that are served through distributors. Never stop partway through a list: every named customer gets its own edge. A distributor that resells the filer's products is DISTRIBUTES_FOR, not a SUPPLIER_OF customer. Example: 'Our largest customers, in alphabetical order, are Acme, Borealis and Cobalt.' -> FILER SUPPLIER_OF Acme, FILER SUPPLIER_OF Borealis, FILER SUPPLIER_OF Cobalt. If the sentence is longer than 300 characters, quote a contiguous fragment that contains the customer's name (for example 'Borealis and Cobalt').
+- EXPOSED_TO_RISK: emit a risk category when a sentence, bullet or heading in the chunk says that the risk applies to the filer (for example 'we may fail to attract or retain personnel', 'tariffs could increase our costs', 'some parts come from a single supplier'). Do not emit a category that appears only as one word or phrase inside a long enumeration of four or more different hazards where no sentence is about it ('wars, cyber-attacks, sanctions, weather events, tariffs, embargoes'); never use such an enumeration as the evidence quote. If the topic has no matching category in the controlled list (for example changes in tax law), emit nothing for it rather than the nearest-sounding category. A CONCENTRATION category needs concentration of customers, suppliers or operations, not a passing mention of a country or a tension. This limit is only about EXPOSED_TO_RISK: inside risk-factor text, still extract every named company, product, acquisition, supplier, customer, competitor, person and location under the other rules.
+- PARTNERS_WITH is only between companies (joint ventures, alliances, co-development, licensing). Government agencies, grants, subsidies and funding agreements are not partnerships: emit no PARTNERS_WITH edge for them.
+"""
+
+# v6.1 = v6 + one rule, added after the labeling convention for risk lists was settled and BEFORE any
+# extraction was run on held-out set #2 (v6 itself is untouched; its cached results are keyed by its label).
+# A bullet is a risk statement only if it is a complete sentence; fragments completing a lead-in are list items.
+# Examples are invented; test_v6.py checks they share no 5-word phrase with the held-out #2 chunks.
+_V61_RULES = """- BULLETED RISK LISTS: a bullet is a risk statement only when it is a complete sentence with its own subject and verb that says something about the filer, such as the heading of a risk factor in a summary ('•We may lose our largest distributor, which would sharply reduce shipments;'). Emit the matching risk category for each such bullet. A bullet that is only a noun phrase, or a fragment that completes a lead-in sentence that is not in the chunk ('•changes in customer demand;', '•competition in our markets;', '•exposure to supply interruptions;'), is a list item, not a risk statement: skip it, even though it names a topic. When the chunk starts partway through such a list, treat every fragment item as a list item.
+"""
+
+# v7 = v6.1 + two decisions taken after the labeling rules were unified across the pilot and both held-out sets
+# (docs/labeling_rules.md): OPERATES_IN is countries only (the v2 and v5 rules above allowed regions, so both are
+# rewritten here, not contradicted), and a sentence about not getting enough supply is CAPACITY_SUPPLY_CONSTRAINT.
+_V2_RULES_COUNTRIES = _V2_RULES.replace(
+    "the target must be a country or a broad region ('Taiwan', 'China', 'United States', 'Europe', 'Asia').",
+    "the target must be a country ('Taiwan', 'China', 'United States'), never a region such as Asia or Europe.")
+_V5_RULES_COUNTRIES = _V5_RULES.replace(
+    "the target is always a sovereign country, or a broad region only when the text names nothing more specific ('Asia', 'Europe').",
+    "the target is always a sovereign country. Never emit a region (Asia, Europe, North America, EMEA, Asia Pacific): if the text names only a region, emit no OPERATES_IN edge for it.")
+assert _V2_RULES_COUNTRIES != _V2_RULES and _V5_RULES_COUNTRIES != _V5_RULES, "region wording not found"
+_V7_RULES = """- A sentence about not getting enough supply (a supplier or foundry that may not provide enough wafers, materials, components or capacity; shortages; supply interruptions) counts as CAPACITY_SUPPLY_CONSTRAINT, even when it sits inside a longer risk factor about something else. A bullet that only names 'shortages' as one item in a list is still a list item.
+"""
+
 PROMPT_ADDENDA = {"v2": _V2_RULES, "v3": _V2_RULES + _V3_RULES, "v4": _V2_RULES + _V3_RULES + _V4_RULES,
-                  "v5": _V2_RULES + _V3_RULES + _V4_RULES + _V5_RULES}
+                  "v5": _V2_RULES + _V3_RULES + _V4_RULES + _V5_RULES,
+                  "v6-draft1": _V2_RULES + _V3_RULES + _V4_RULES + _V5_RULES + _V6_DRAFT1_RULES,  # superseded: cost risk recall
+                  "v6": _V2_RULES + _V3_RULES + _V4_RULES + _V5_RULES + _V6_RULES,
+                  "v6.1": _V2_RULES + _V3_RULES + _V4_RULES + _V5_RULES + _V6_RULES + _V61_RULES,
+                  "v7": _V2_RULES_COUNTRIES + _V3_RULES + _V4_RULES + _V5_RULES_COUNTRIES + _V6_RULES + _V61_RULES + _V7_RULES}
 # Versions whose filer block also states the filing's fiscal year (the v3 customer naming needs it).
-FISCAL_YEAR_VERSIONS = {"v3", "v4", "v5"}
+FISCAL_YEAR_VERSIONS = {"v3", "v4", "v5", "v6", "v6-draft1", "v6.1", "v7"}
 # Versions that show the model the facility-type-tagged copy of a chunk (chunk["text_annotated"]).
-ANNOTATED_VERSIONS = {"v4", "v5"}
+ANNOTATED_VERSIONS = {"v4", "v5", "v6", "v6-draft1", "v6.1", "v7"}
+# Versions whose results get cities/states/constituent countries normalized to countries in code.
+GEO_NORMALIZED_VERSIONS = {"v6", "v6-draft1", "v6.1", "v7"}
+# Versions that also drop OPERATES_IN edges to regions in code (countries-only labeling rule).
+COUNTRIES_ONLY_VERSIONS = {"v7"}
 
 
 def model_text(chunk: dict, prompt_version: str) -> str:
@@ -321,8 +365,11 @@ def process_chunk(client, chunk: dict, filer: dict, args) -> dict:
 
     kept, dropped, stored = [], [], []
     entities = []
+    geo_log: list[dict] = []
     if raw["valid"]:
         result = LLMExtraction.model_validate(raw["extraction"])
+        if args.prompt_version in GEO_NORMALIZED_VERSIONS:
+            result, geo_log = normalize_extraction(result, drop_regions=args.prompt_version in COUNTRIES_ONLY_VERSIONS)
         entities = [e.model_dump(mode="json") for e in result.entities]
         kept, dropped = split_by_evidence(result, model_text(chunk, args.prompt_version))
         dropped = [{"edge": e, "reason": "direction: COMPETES_WITH points into the filer"}
@@ -345,6 +392,7 @@ def process_chunk(client, chunk: dict, filer: dict, args) -> dict:
         "cached": cached,
         "first_try_valid": raw["first_try_valid"],
         "direction_retries": raw.get("direction_retries", 0),
+        "geo_normalized": geo_log,
         "valid": raw["valid"],
         "attempts": raw["attempts"],
         "entities": entities,
@@ -423,6 +471,7 @@ def summarize(records: list[dict], price_in: float, price_out: float) -> str:
         f"Evidence pass (edges kept): {pct(kept, kept + dropped)}",
         f"Direction check: {dir_retried} chunks had reversed COMPETES_WITH edges and were retried; "
         f"{dir_dropped} edges dropped after retries",
+        f"Geography normalized in code: {sum(len(r.get('geo_normalized', [])) for r in records)} names",
         f"Edges per valid chunk:      {kept / valid:.1f}" if valid else "Edges per valid chunk: n/a",
         "",
         "Relationships kept by type:",

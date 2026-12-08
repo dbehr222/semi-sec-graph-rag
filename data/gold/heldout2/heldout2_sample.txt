@@ -1,0 +1,16 @@
+# held-out #2: 15 chunks, seed=20261125, tickers=AVGO,MRVL,ALAB,CRUS,SWKS
+dd9922e3be3bc7f3  # AVGO 10-K/2025/Item1A customers
+a454873c6e17e088  # AVGO 10-K/2025/Item1A risk list
+8fd03c15881862d6  # AVGO 10-K/2025/Item1 supplier/foundry
+e229c3d547bc2973  # AVGO 10-K/2025/Item1A supplier/foundry
+19f9f3e1bf59f2d5  # MRVL 10-K/2026/Item1A customers
+095a55de061d5e5e  # MRVL 10-K/2026/Item1A risk list
+b364f0c4edab6594  # MRVL 10-K/2026/Item1A supplier/foundry
+c705663b3169b5e2  # MRVL 10-K/2026/Item1A supplier/foundry
+8388fa745037636f  # ALAB 10-K/2025/Item1 customers
+ac9a3537d005b061  # ALAB 10-K/2025/Item1A risk list
+d4e5700a90703acb  # ALAB 10-K/2025/Item1 supplier/foundry
+f096969ecf3f3df2  # ALAB 10-K/2025/Item1A supplier/foundry
+545ec5f438cce4be  # CRUS 10-K/2026/Item1 named customers
+11d428c57328b1ce  # CRUS 10-K/2026/Item1A named customers
+87959bdb711a08dc  # SWKS 10-K/2026/Item1 named customers

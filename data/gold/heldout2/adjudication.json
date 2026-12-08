@@ -1,0 +1,401 @@
+[
+ {
+  "id": "FP1",
+  "chunk_id": "a454873c6e17e088",
+  "kind": "fp",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Broadcom Inc. EXPOSED_TO_RISK CYCLICALITY_INVENTORY",
+  "verdict": "model_error",
+  "why": "Fragment item completing the lead-in 'these factors include, among others:' (a list of things that make results fluctuate); by the labeling convention these are list items, not risk statements. Evidence: 'fluctuations in the levels of component or product inventories held by our customers'.",
+  "patch": null
+ },
+ {
+  "id": "FP2",
+  "chunk_id": "a454873c6e17e088",
+  "kind": "fp",
+  "versions": [
+   "v6"
+  ],
+  "edge": "Broadcom Inc. EXPOSED_TO_RISK AI_DEMAND_DEPENDENCE",
+  "verdict": "model_error",
+  "why": "Fragment item completing the lead-in 'these factors include, among others:' (a list of things that make results fluctuate); by the labeling convention these are list items, not risk statements. Evidence: 'the development and availability of AI data centers that could impact our ability to ship our products;'.",
+  "patch": null
+ },
+ {
+  "id": "FP3",
+  "chunk_id": "8fd03c15881862d6",
+  "kind": "fp",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Broadcom Inc. OPERATES_IN Asia (MANUFACTURING)",
+  "verdict": "model_error",
+  "why": "REVISED (was gold error). The text supports it, but OPERATES_IN is labeled with countries only ('Asia' is a region), so an edge to it is a model error. ",
+  "patch": null
+ },
+ {
+  "id": "FP4",
+  "chunk_id": "e229c3d547bc2973",
+  "kind": "fp",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Broadcom Inc. EXPOSED_TO_RISK CYCLICALITY_INVENTORY",
+  "verdict": "ambiguous",
+  "why": "One sentence, 'The CHIPS Act could also result in an increase in supply leading to excess inventory and a decrease in average selling prices', inside a risk factor about contract manufacturing. The sentence is about excess inventory, but it is a side remark in a supply-chain risk factor.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Broadcom Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "CYCLICALITY_INVENTORY"
+   }
+  }
+ },
+ {
+  "id": "FP5",
+  "chunk_id": "095a55de061d5e5e",
+  "kind": "fp",
+  "versions": [
+   "v6"
+  ],
+  "edge": "Marvell Technology, Inc. EXPOSED_TO_RISK TALENT_RETENTION",
+  "verdict": "model_error",
+  "why": "Fragment bullet ('risks related to our ability to attract, retain and motivate a highly skilled workforce…') in a list of factors that make results fluctuate; the lead-in is not in the chunk. Your convention: list items, not risk statements. v6.1 emitted none of the 7.",
+  "patch": null
+ },
+ {
+  "id": "FP6",
+  "chunk_id": "095a55de061d5e5e",
+  "kind": "fp",
+  "versions": [
+   "v6"
+  ],
+  "edge": "Marvell Technology, Inc. EXPOSED_TO_RISK CYBERSECURITY",
+  "verdict": "model_error",
+  "why": "Fragment bullet ('•cybersecurity risks;…') in a list of factors that make results fluctuate; the lead-in is not in the chunk. Your convention: list items, not risk statements. v6.1 emitted none of the 7.",
+  "patch": null
+ },
+ {
+  "id": "FP7",
+  "chunk_id": "095a55de061d5e5e",
+  "kind": "fp",
+  "versions": [
+   "v6"
+  ],
+  "edge": "Marvell Technology, Inc. EXPOSED_TO_RISK DEBT_LIQUIDITY",
+  "verdict": "model_error",
+  "why": "Fragment bullet ('risks related to our debt obligations;…') in a list of factors that make results fluctuate; the lead-in is not in the chunk. Your convention: list items, not risk statements. v6.1 emitted none of the 7.",
+  "patch": null
+ },
+ {
+  "id": "FP8",
+  "chunk_id": "095a55de061d5e5e",
+  "kind": "fp",
+  "versions": [
+   "v6"
+  ],
+  "edge": "Marvell Technology, Inc. EXPOSED_TO_RISK NATURAL_DISASTER_CLIMATE",
+  "verdict": "model_error",
+  "why": "Fragment bullet ('risks related to the potential impact of significant events or natural disasters or the ef…') in a list of factors that make results fluctuate; the lead-in is not in the chunk. Your convention: list items, not risk statements. v6.1 emitted none of the 7.",
+  "patch": null
+ },
+ {
+  "id": "FP9",
+  "chunk_id": "095a55de061d5e5e",
+  "kind": "fp",
+  "versions": [
+   "v6"
+  ],
+  "edge": "Marvell Technology, Inc. EXPOSED_TO_RISK CYCLICALITY_INVENTORY",
+  "verdict": "model_error",
+  "why": "Fragment bullet ('including seasonality and volatility in the technology sector and semiconductor industry…') in a list of factors that make results fluctuate; the lead-in is not in the chunk. Your convention: list items, not risk statements. v6.1 emitted none of the 7.",
+  "patch": null
+ },
+ {
+  "id": "FP10",
+  "chunk_id": "095a55de061d5e5e",
+  "kind": "fp",
+  "versions": [
+   "v6"
+  ],
+  "edge": "Marvell Technology, Inc. EXPOSED_TO_RISK IP_LITIGATION",
+  "verdict": "model_error",
+  "why": "Fragment bullet ('risks related to failures to protect our intellectual property, particularly outside the U…') in a list of factors that make results fluctuate; the lead-in is not in the chunk. Your convention: list items, not risk statements. v6.1 emitted none of the 7.",
+  "patch": null
+ },
+ {
+  "id": "FP11",
+  "chunk_id": "095a55de061d5e5e",
+  "kind": "fp",
+  "versions": [
+   "v6"
+  ],
+  "edge": "Marvell Technology, Inc. EXPOSED_TO_RISK CAPACITY_SUPPLY_CONSTRAINT",
+  "verdict": "model_error",
+  "why": "Fragment bullet ('risks related to the extension of lead time due to supply chain disruptions, component sho…') in a list of factors that make results fluctuate; the lead-in is not in the chunk. Your convention: list items, not risk statements. v6.1 emitted none of the 7.",
+  "patch": null
+ },
+ {
+  "id": "FP12",
+  "chunk_id": "c705663b3169b5e2",
+  "kind": "fp",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Marvell Technology, Inc. EXPOSED_TO_RISK REGULATORY_ANTITRUST",
+  "verdict": "gold_error",
+  "why": "A dedicated sentence: 'China has responded… by announcing antitrust probes against certain U.S. technology companies. While we are not currently the subject of such an antitrust probe, there can be no assurance that such a probe will not be initiated in the future, which may result in substantial costs'. Exact fit to the category.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Marvell Technology, Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "REGULATORY_ANTITRUST"
+   }
+  }
+ },
+ {
+  "id": "FP13",
+  "chunk_id": "8388fa745037636f",
+  "kind": "fp",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Astera Labs, Inc. OPERATES_IN North America (SALES)",
+  "verdict": "model_error",
+  "why": "REVISED (was gold error). The text supports it, but OPERATES_IN is labeled with countries only ('North America' is a region), so an edge to it is a model error. The Israel edge for the same sentence is the labeled one.",
+  "patch": null
+ },
+ {
+  "id": "FP14",
+  "chunk_id": "ac9a3537d005b061",
+  "kind": "fp",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Astera Labs, Inc. EXPOSED_TO_RISK IP_LITIGATION",
+  "verdict": "ambiguous",
+  "why": "Summary bullet: 'Litigation and other legal proceedings may adversely affect our business;' A complete sentence, so it qualifies as a risk statement, but it is general litigation and the category is IP_LITIGATION; you did not label it.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Astera Labs, Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "IP_LITIGATION"
+   }
+  }
+ },
+ {
+  "id": "FP15",
+  "chunk_id": "f096969ecf3f3df2",
+  "kind": "fp",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Astera Labs, Inc. EXPOSED_TO_RISK CAPACITY_SUPPLY_CONSTRAINT",
+  "verdict": "gold_error",
+  "why": "A dedicated sentence about supply shortfall: 'if TSMC is unable to supply us with sufficient quantities of wafers to meet all of our requirements, we could have difficulties fulfilling our customer orders and our revenue could decline.' The gold labeled only SUPPLIER_CONCENTRATION for this risk factor. Counts under the new rule: a sentence about not getting enough supply is CAPACITY_SUPPLY_CONSTRAINT.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Astera Labs, Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "CAPACITY_SUPPLY_CONSTRAINT"
+   }
+  }
+ },
+ {
+  "id": "FP16",
+  "chunk_id": "545ec5f438cce4be",
+  "kind": "fp",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "CIRRUS LOGIC, INC. OFFERS Audio Products",
+  "verdict": "ambiguous",
+  "why": "'The following provides a detailed description of our Audio and HPMS product lines. Audio Products: …' These are named product lines, which the ontology allows, but they are category headings whose contents are generic (amplifiers, codecs, camera controllers). The gold labeled only the brand SoundClear.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "CIRRUS LOGIC, INC.",
+    "rel_type": "OFFERS",
+    "target": "Audio Products"
+   }
+  }
+ },
+ {
+  "id": "FP17",
+  "chunk_id": "545ec5f438cce4be",
+  "kind": "fp",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "CIRRUS LOGIC, INC. OFFERS HPMS Products",
+  "verdict": "ambiguous",
+  "why": "'The following provides a detailed description of our Audio and HPMS product lines. HPMS Products: …' These are named product lines, which the ontology allows, but they are category headings whose contents are generic (amplifiers, codecs, camera controllers). The gold labeled only the brand SoundClear.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "CIRRUS LOGIC, INC.",
+    "rel_type": "OFFERS",
+    "target": "HPMS Products"
+   }
+  }
+ },
+ {
+  "id": "FN1",
+  "chunk_id": "8fd03c15881862d6",
+  "kind": "fn",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Broadcom Inc. OFFERS FBAR filters",
+  "verdict": "model_error",
+  "why": "'…our proprietary processes, such as our FBAR filters for wireless communications…' names Broadcom's own product line. Missed by both versions.",
+  "patch": null
+ },
+ {
+  "id": "FN2",
+  "chunk_id": "19f9f3e1bf59f2d5",
+  "kind": "fn",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Marvell Technology, Inc. SUPPLIER_OF Customer 1",
+  "verdict": "model_error",
+  "why": "'there were two customers (one distributor and one direct customer) whose revenues represented 10% or more of total net revenue.' The v3 rule covers unnamed customers with a revenue share; the share here is a '10% or more' threshold, which the model apparently did not count. (The gold's plain 'Customer 1' would also not match the 'Customer N (FILER FYyyyy)' convention.)",
+  "patch": null
+ },
+ {
+  "id": "FN3",
+  "chunk_id": "19f9f3e1bf59f2d5",
+  "kind": "fn",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Marvell Technology, Inc. SUPPLIER_OF Customer 2",
+  "verdict": "model_error",
+  "why": "Same sentence as FN2.",
+  "patch": null
+ },
+ {
+  "id": "FN4",
+  "chunk_id": "ac9a3537d005b061",
+  "kind": "fn",
+  "versions": [
+   "v6"
+  ],
+  "edge": "Astera Labs, Inc. EXPOSED_TO_RISK CAPACITY_SUPPLY_CONSTRAINT",
+  "verdict": "model_error",
+  "why": "The bullet exists and is a complete sentence: 'We generally do not maintain long-term supply contracts with our third-party manufacturing partners, and any disruption in our supply of products could have a material adverse effect…'. v6.1 found it.",
+  "patch": null
+ },
+ {
+  "id": "FN5",
+  "chunk_id": "87959bdb711a08dc",
+  "kind": "fn",
+  "versions": [
+   "v6",
+   "v6.1"
+  ],
+  "edge": "Skyworks Solutions, Inc. ACQUIRED Qorvo",
+  "verdict": "ambiguous",
+  "why": "The chunk says only 'Following the Qorvo combination, our intellectual property portfolio includes…'. It never says who acquired whom; the acquirer comes from outside knowledge (a merger).",
+  "patch": {
+   "op": "remove",
+   "edge": {
+    "rel_type": "ACQUIRED",
+    "target": "Qorvo"
+   }
+  }
+ },
+ {
+  "id": "FP18",
+  "chunk_id": "dd9922e3be3bc7f3",
+  "kind": "fp",
+  "versions": [
+   "v6.1"
+  ],
+  "edge": "Broadcom Inc. EXPOSED_TO_RISK CYCLICALITY_INVENTORY",
+  "verdict": "ambiguous",
+  "why": "Heading: 'We are subject to risks associated with our distributors and other channel partners, including product inventory levels and product sell-through.' A complete sentence, about channel inventory; the category fits partly. The gold labeled CUSTOMER_CONCENTRATION for the same risk factor.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Broadcom Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "CYCLICALITY_INVENTORY"
+   }
+  }
+ },
+ {
+  "id": "FP19",
+  "chunk_id": "8388fa745037636f",
+  "kind": "fp",
+  "versions": [
+   "v6.1"
+  ],
+  "edge": "Astera Labs, Inc. OPERATES_IN Asia (SALES)",
+  "verdict": "model_error",
+  "why": "The same sentence names 'Asia, including Israel'. Israel is the more specific place and was extracted; the prompt allows a region only when nothing more specific is named.",
+  "patch": null
+ },
+ {
+  "id": "FP20",
+  "chunk_id": "ac9a3537d005b061",
+  "kind": "fp",
+  "versions": [
+   "v6.1"
+  ],
+  "edge": "Astera Labs, Inc. EXPOSED_TO_RISK TARIFFS_TRADE",
+  "verdict": "ambiguous",
+  "why": "Same bullet as FN6: 'Adverse changes in the political, regulatory, and economic policies of governments in connection with trade with China and Chinese customers have reduced the demand for our products…'. Both TARIFFS_TRADE and CHINA_GEOPOLITICAL fit; the gold chose the latter.",
+  "patch": {
+   "op": "add",
+   "edge": {
+    "source": "Astera Labs, Inc.",
+    "rel_type": "EXPOSED_TO_RISK",
+    "target": "TARIFFS_TRADE"
+   }
+  }
+ },
+ {
+  "id": "FN6",
+  "chunk_id": "ac9a3537d005b061",
+  "kind": "fn",
+  "versions": [
+   "v6.1"
+  ],
+  "edge": "Astera Labs, Inc. EXPOSED_TO_RISK CHINA_GEOPOLITICAL",
+  "verdict": "ambiguous",
+  "why": "Category choice for the bullet in FP20; v6 chose the gold's category, v6.1 chose the other. No gold change (that would penalize v6).",
+  "patch": null
+ },
+ {
+  "id": "FN7",
+  "chunk_id": "8fd03c15881862d6",
+  "kind": "fn",
+  "versions": [
+   "v6.1"
+  ],
+  "edge": "Broadcom Inc. OFFERS VCF",
+  "verdict": "model_error",
+  "why": "'VCF provides license portability, which enables customers to purchase subscriptions of VCF software…' VMware Cloud Foundation is a named product. v6 found it, so this is also run-to-run variation.",
+  "patch": null
+ }
+]
