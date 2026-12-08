@@ -153,7 +153,7 @@ def test_prompt_addendum_is_versioned_and_changes_cache_key():
     v2 = rx.system_blocks(FILER, "v2")[0]["text"]
     assert v2.startswith(v1) and "country or a broad region" in v2 and v1 != v2
     assert rx.system_blocks(FILER)[0]["text"] == v1  # default is the base prompt
-    assert rx.cache_key("t", "v1", "m") != rx.cache_key("t", "v2", "m")
+    assert rx.cache_key(CHUNK, "v1", "m") != rx.cache_key(CHUNK, "v2", "m")
 
 
 # -- direction check -----------------------------------------------------------
@@ -200,7 +200,7 @@ def test_reversed_edges_are_dropped_when_retries_run_out(args):
 
 
 def _write_cache(args, payload, **extra):
-    key = rx.cache_key(CHUNK["text"], args.prompt_version, args.model)
+    key = rx.cache_key(CHUNK, args.prompt_version, args.model)
     rx.CACHE_DIR.mkdir(parents=True, exist_ok=True)
     raw = {"model": args.model, "attempts": [{"ok": True}], "first_try_valid": True, "valid": True,
            "extraction": rx.LLMExtraction.model_validate(payload).model_dump(mode="json"),
@@ -301,3 +301,12 @@ def test_eval_supply_type_list_means_any_of_and_partners_with_is_symmetric(tmp_p
     wrong = [_rel("Nuvoton", "SUPPLIER_OF", "Diodes", supply_type="EQUIPMENT"),
              _rel("Keylink", "COMPETES_WITH", "Diodes")]
     assert "Recall:    0.000" in _score(tmp_path, gold, wrong)
+
+
+def test_identical_text_is_not_shared_across_companies_or_years(args):
+    rx.process_chunk(FakeClient([_resp(GOOD)]), CHUNK, FILER, args)
+    other_company = {**CHUNK, "cik": "0000000002"}
+    other_year = {**CHUNK, "section_path": "10-K/2025/Item1", "fiscal_year": 2025}
+    for chunk in (other_company, other_year):
+        client = FakeClient([_resp(GOOD)])
+        assert not rx.process_chunk(client, chunk, FILER, args)["cached"] and len(client.calls) == 1

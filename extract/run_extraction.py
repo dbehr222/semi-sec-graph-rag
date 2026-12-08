@@ -10,8 +10,8 @@ Per chunk:
      back as an error tool_result and retry (up to --max-retries times).
   4. check_evidence per edge; edges whose quote isn't in the chunk are dropped and logged.
 
-API results are cached in data/cache/extraction/ by sha256(chunk text + prompt_version + model),
-so re-runs are free. Outputs: data/processed/extractions/{model}/{chunk_id}.json and failures.jsonl.
+API results are cached in data/cache/extraction/ by sha256(chunk text + company CIK + section path +
+prompt_version + model), so re-runs are free. Outputs: data/processed/extractions/{model}/{chunk_id}.json and failures.jsonl.
 
 Run:
   python -m extract.run_extraction --chunks 'data/processed/chunks/*.jsonl' \\
@@ -205,8 +205,11 @@ def request_kwargs(model: str, effort: str | None, use_fallback: bool) -> dict:
 
 # -- one chunk -----------------------------------------------------------------
 
-def cache_key(text: str, prompt_version: str, model: str) -> str:
-    return hashlib.sha256(f"{text}\x1f{prompt_version}\x1f{model}".encode()).hexdigest()
+def cache_key(chunk: dict, prompt_version: str, model: str) -> str:
+    """The request names the filer and the section path (which holds the fiscal year), so both are part of the
+    key: identical boilerplate in two filings must not share one answer."""
+    parts = (chunk["text"], chunk["cik"], chunk["section_path"], prompt_version, model)
+    return hashlib.sha256("\x1f".join(parts).encode()).hexdigest()
 
 
 def _usage_dict(u) -> dict:
@@ -339,7 +342,7 @@ def load_cached(chunk: dict, filer: dict, prompt_version: str, model: str) -> di
     """Cached API result, or None if absent or stale. Entries written before the direction
     check existed are stale only if they contain a reversed COMPETES_WITH edge; clean ones
     are exactly what the check would have accepted, so they stay valid."""
-    path = CACHE_DIR / f"{cache_key(chunk['text'], prompt_version, model)}.json"
+    path = CACHE_DIR / f"{cache_key(chunk, prompt_version, model)}.json"
     if not path.exists():
         return None
     raw = json.loads(path.read_text())
@@ -351,7 +354,7 @@ def load_cached(chunk: dict, filer: dict, prompt_version: str, model: str) -> di
 
 
 def process_chunk(client, chunk: dict, filer: dict, args) -> dict:
-    key = cache_key(chunk["text"], args.prompt_version, args.model)
+    key = cache_key(chunk, args.prompt_version, args.model)
     cache_path = CACHE_DIR / f"{key}.json"
     raw = load_cached(chunk, filer, args.prompt_version, args.model)
     cached = raw is not None
